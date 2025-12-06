@@ -76,3 +76,7 @@ Type `exit` or `quit` to leave interactive mode.
 - `tool_generator.py`: Handles the prompt engineering and interaction with the LLM to generate code.
 - `tool_registry.py`: Manages saving, loading, and importing tool functions.
 - `tools/`: Directory where generated tool modules are stored.
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
