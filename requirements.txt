@@ -1,0 +1,4 @@
+rich
+google-generativeai
+openai
+anthropic
