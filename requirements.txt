@@ -1,4 +1,6 @@
 rich
+langchain-ollama
 google-generativeai
 openai
 anthropic
+

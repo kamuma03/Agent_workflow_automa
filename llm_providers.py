@@ -12,6 +12,29 @@ class LLMProvider(ABC):
         """
         pass
 
+class OllamaProvider(LLMProvider):
+    """
+    LLM Provider using Ollama for local model inference.
+    Default model: qwen2.5:32b
+    """
+    def __init__(self, model_name: str = "qwen2.5:32b", base_url: str = "http://localhost:11434"):
+        try:
+            from langchain_ollama import ChatOllama
+            self.llm = ChatOllama(
+                model=model_name,
+                base_url=base_url,
+                temperature=0.7
+            )
+            self.model_name = model_name
+            logger.info(f"Initialized OllamaProvider with model: {model_name}")
+        except ImportError:
+            logger.error("langchain-ollama package not found. Please install it: pip install langchain-ollama")
+            raise
+
+    def generate_content(self, prompt: str) -> str:
+        response = self.llm.invoke(prompt)
+        return response.content
+
 class GoogleProvider(LLMProvider):
     def __init__(self, api_key):
         try:
@@ -67,11 +90,23 @@ class AnthropicProvider(LLMProvider):
 def create_provider():
     """
     Factory function to create the appropriate LLM provider.
-    reads LLM_PROVIDER env var (defaults to 'google').
-    """
-    provider_name = os.getenv("LLM_PROVIDER", "google").lower()
+    Reads LLM_PROVIDER env var (defaults to 'ollama').
     
-    if provider_name == "google":
+    Supported providers: ollama (default), google, openai, anthropic
+    """
+    provider_name = os.getenv("LLM_PROVIDER", "ollama").lower()
+    
+    # Ollama is now the default provider (no API key required - runs locally)
+    if provider_name == "ollama":
+        model_name = os.getenv("OLLAMA_MODEL", "qwen2.5:32b")
+        base_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+        try:
+            return OllamaProvider(model_name=model_name, base_url=base_url)
+        except Exception as e:
+            logger.warning(f"Failed to initialize Ollama: {e}. Make sure Ollama is running.")
+            return None
+    
+    elif provider_name == "google":
         api_key = os.getenv("GOOGLE_API_KEY")
         if api_key:
             return GoogleProvider(api_key)
@@ -93,6 +128,6 @@ def create_provider():
             logger.warning("ANTHROPIC_API_KEY not found.")
             
     else:
-        logger.warning(f"Unknown LLM_PROVIDER: {provider_name}. Supported: google, openai, anthropic")
+        logger.warning(f"Unknown LLM_PROVIDER: {provider_name}. Supported: ollama, google, openai, anthropic")
 
     return None

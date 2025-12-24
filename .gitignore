@@ -137,3 +137,21 @@ cython_debug/
 # OS Specific
 .DS_Store
 Thumbs.db
+
+# ===========================================
+# Project-specific ignores
+# ===========================================
+
+# Generated tools (dynamically created by the agent)
+# Uncomment if you don't want to track generated tools:
+# tools/*.py
+
+# Failure logs and improvement history (contains runtime data)
+data/
+
+# IDE settings
+.idea/
+.vscode/
+*.swp
+*.swo
+
